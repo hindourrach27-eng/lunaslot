@@ -243,6 +243,22 @@ def test_blocage_creneau_reserve_refuse_avec_409(db: Session, utilisateurs, date
     assert erreur.value.code_http == 409
 
 
+def test_planning_affiche_le_rdv_confirme_apres_annulation_et_reprise(
+    db: Session, utilisateurs, date_future: date
+) -> None:
+    creneau = creer_creneau(db, utilisateurs["medecin"].id, date_future)
+    ancien = prendre_rendez_vous(db, utilisateurs["patient"].id, creneau.id, "Premier")
+    annuler_rendez_vous(db, ancien.id, utilisateurs["secretaire"])
+    nouveau = prendre_rendez_vous(db, utilisateurs["patient"].id, creneau.id, "Second")
+    db.expire_all()
+    resultat = dict(
+        (c.id, rdv) for c, rdv in planning(db, date_future, "jour")
+    )
+    assert resultat[creneau.id] is not None
+    assert resultat[creneau.id].id == nouveau.id
+    assert resultat[creneau.id].statut == StatutRDV.CONFIRME
+
+
 def test_services_auth_patients_grille_planning_et_mes_rdv(
     db: Session, utilisateurs, date_future: date
 ) -> None:
