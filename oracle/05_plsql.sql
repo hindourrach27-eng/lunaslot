@@ -43,3 +43,26 @@ BEGIN
     END IF;
 END;
 /
+
+-- Bloc 3 : chercher un patient par son nom (exceptions)
+DECLARE
+    v_nom    utilisateurs.nom%TYPE;
+    v_prenom utilisateurs.prenom%TYPE;
+BEGIN
+    FOR test IN (SELECT column_value AS nom
+                 FROM TABLE(SYS.ODCIVARCHAR2LIST('Bennani', 'Inconnu', 'Alaoui'))) LOOP
+        BEGIN
+            SELECT nom, prenom INTO v_nom, v_prenom
+            FROM utilisateurs
+            WHERE nom = test.nom AND role = 'PATIENT';
+
+            DBMS_OUTPUT.PUT_LINE('Patient : ' || v_prenom || ' ' || v_nom);
+        EXCEPTION
+            WHEN NO_DATA_FOUND THEN
+                DBMS_OUTPUT.PUT_LINE('Aucun patient nomme ' || test.nom);
+            WHEN TOO_MANY_ROWS THEN
+                DBMS_OUTPUT.PUT_LINE('Plusieurs patients nommes ' || test.nom);
+        END;
+    END LOOP;
+END;
+/
