@@ -1,10 +1,11 @@
 from datetime import date, datetime, time, timedelta
 from zoneinfo import ZoneInfo
 
-from sqlalchemy import Boolean, Date, ForeignKey, Index, String, Time, UniqueConstraint
+from sqlalchemy import Boolean, Date, ForeignKey, Index, Sequence, String, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.database import Base
+from app.types_colonnes import HeureTexte
 
 FUSEAU_CABINET = ZoneInfo("Africa/Casablanca")
 
@@ -12,14 +13,15 @@ FUSEAU_CABINET = ZoneInfo("Africa/Casablanca")
 class Creneau(Base):
     __tablename__ = "creneaux"
     __table_args__ = (
-        UniqueConstraint("medecin_id", "date", "heure_debut"),
+        UniqueConstraint("medecin_id", "date_creneau", "heure_debut"),
     )
 
-    id: Mapped[int] = mapped_column(primary_key=True)
+    id: Mapped[int] = mapped_column(Sequence("seq_creneaux"), primary_key=True)
     medecin_id: Mapped[int] = mapped_column(ForeignKey("medecins.id"), nullable=False)
-    date: Mapped[date] = mapped_column(Date, nullable=False)
-    heure_debut: Mapped[time] = mapped_column(Time, nullable=False)
-    heure_fin: Mapped[time] = mapped_column(Time, nullable=False)
+    # « date » est un mot réservé en Oracle : la colonne s'appelle date_creneau.
+    date: Mapped[date] = mapped_column("date_creneau", Date, nullable=False)
+    heure_debut: Mapped[time] = mapped_column(HeureTexte, nullable=False)
+    heure_fin: Mapped[time] = mapped_column(HeureTexte, nullable=False)
     est_reserve: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
     est_bloque: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
     raison_blocage: Mapped[str | None] = mapped_column(String(255), nullable=True)

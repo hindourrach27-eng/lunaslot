@@ -4,6 +4,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session, joinedload
 
 from app.models.creneau import Creneau
+from app.models.enums import StatutRDV
 from app.models.medecin import Medecin
 from app.models.rendez_vous import RendezVous
 from app.schemas.creneau import GenerationCreneaux
@@ -123,7 +124,15 @@ def planning(
     if medecin_id is not None:
         requete = requete.where(Creneau.medecin_id == medecin_id)
     creneaux = db.scalars(requete).unique().all()
-    return [
-        (creneau, next(iter(creneau.rendez_vous), None))
-        for creneau in creneaux
-    ]
+    return [(creneau, _rendez_vous_a_afficher(creneau)) for creneau in creneaux]
+
+
+def _rendez_vous_a_afficher(creneau: Creneau) -> RendezVous | None:
+    # Le rendez-vous CONFIRME s'il existe, sinon le plus récent, sinon aucun.
+    rendez_vous = list(creneau.rendez_vous)
+    if not rendez_vous:
+        return None
+    for rdv in rendez_vous:
+        if rdv.statut == StatutRDV.CONFIRME:
+            return rdv
+    return max(rendez_vous, key=lambda rdv: rdv.id)

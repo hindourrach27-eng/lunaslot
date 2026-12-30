@@ -1,3 +1,8 @@
+import os
+
+os.environ["DATABASE_URL"] = "sqlite://"
+os.environ["CREER_TABLES"] = "true"
+
 from collections.abc import Generator
 from datetime import date, timedelta, time
 
