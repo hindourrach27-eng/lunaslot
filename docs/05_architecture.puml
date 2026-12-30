@@ -1,0 +1,58 @@
+@startuml architecture
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam componentStyle rectangle
+skinparam ArrowColor #444444
+skinparam rectangle {
+  BorderColor #2E6DA4
+}
+skinparam component {
+  BackgroundColor #EAF2FB
+  BorderColor #2E6DA4
+}
+skinparam database {
+  BackgroundColor #FFF4D6
+  BorderColor #C99A2E
+}
+skinparam actor {
+  BackgroundColor #EAF2FB
+  BorderColor #444444
+}
+title Architecture technique - client / serveur (API REST)
+left to right direction
+
+actor "Patient" as P
+actor "Secrétaire" as S
+actor "Médecin" as M
+
+rectangle "Navigateur web\n<b>Front-end : React</b>" as FRONT #F7FAFD {
+  component "Pages\n(écrans Figma)" as PAGES
+  component "Composants\nréutilisables" as COMP
+  component "Service API\n(appels HTTP)" as APICLIENT
+  component "Gestion de la\nconnexion (jeton JWT)" as AUTHF
+}
+
+rectangle "Serveur\n<b>Back-end : FastAPI (Python)</b>" as BACK #F7FAFD {
+  component "Routes\n(endpoints REST)" as ROUTES
+  component "Sécurité\n(JWT + rôles)" as SEC
+  component "Schémas Pydantic\n(validation)" as SCHEMAS
+  component "Services métier\n(ServiceRendezVous…)" as SERVICES
+  component "Modèles SQLAlchemy\n(classes UML)" as MODELS
+}
+
+database "SQLite\n(fichier medislot.db)" as DB
+
+P --> PAGES
+S --> PAGES
+M --> PAGES
+PAGES --> COMP
+PAGES --> APICLIENT
+APICLIENT --> AUTHF
+APICLIENT --> ROUTES : HTTP / JSON
+ROUTES --> SEC
+ROUTES --> SCHEMAS
+ROUTES --> SERVICES
+SERVICES --> MODELS
+MODELS --> DB : SQL
+@enduml

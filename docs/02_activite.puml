@@ -1,0 +1,75 @@
+@startuml activite
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam activity {
+  BackgroundColor #EAF2FB
+  BorderColor #2E6DA4
+  ArrowColor #444444
+  DiamondBackgroundColor #FFF4D6
+  DiamondBorderColor #C99A2E
+}
+skinparam swimlane {
+  BorderColor #2E6DA4
+  TitleFontStyle bold
+}
+title Processus de prise de rendez-vous et de consultation
+
+|#F7FAFD|Patient|
+|#FFFFFF|Système|
+|#F7FAFD|Secrétaire|
+|#FFFFFF|Médecin|
+
+|Patient|
+start
+repeat
+  :Choisir un médecin;
+  |Système|
+  :Rechercher les créneaux libres
+  du médecin;
+repeat while (Aucun créneau libre ?) is (oui)
+-> non;
+
+repeat
+  |Système|
+  :Afficher les créneaux libres;
+  |Patient|
+  :Choisir un créneau
+  et saisir le motif;
+  |Système|
+  :Vérifier la disponibilité
+  du créneau;
+repeat while (Créneau libre ?) is (non)
+-> oui;
+
+:Créer le rendez-vous
+(état « Confirmé »);
+:Marquer le créneau
+comme réservé;
+|Patient|
+:Recevoir la confirmation;
+
+|Secrétaire|
+:Le jour J : accueillir le patient;
+if (Patient présent ?) then (non)
+  :Marquer le rendez-vous
+  « Absent »;
+  stop
+else (oui)
+  |Médecin|
+  :Ouvrir la fiche
+  de consultation;
+  if (Besoin de l'historique ?) then (oui)
+    :Consulter l'historique
+    du patient;
+  else (non)
+  endif
+  :Saisir le compte rendu
+  (diagnostic, prescription);
+  |Système|
+  :Enregistrer la consultation;
+  :Passer le rendez-vous
+  à « Terminé »;
+endif
+stop
+@enduml

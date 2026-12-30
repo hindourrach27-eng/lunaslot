@@ -1,0 +1,126 @@
+@startuml classes
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam classAttributeIconSize 0
+skinparam nodesep 60
+skinparam ranksep 70
+skinparam class {
+  BackgroundColor #EAF2FB
+  BorderColor #2E6DA4
+  ArrowColor #444444
+  HeaderBackgroundColor #D5E5F6
+}
+skinparam note {
+  BackgroundColor #FFF4D6
+  BorderColor #C99A2E
+}
+title Diagramme de classes - Plateforme d'allocation de créneaux médicaux
+
+abstract class Utilisateur {
+  - id : int
+  - nom : String
+  - prenom : String
+  - email : String
+  - motDePasse : String
+  - telephone : String
+  + seConnecter(email : String, motDePasse : String) : bool
+}
+
+class Patient {
+  - dateNaissance : Date
+  - adresse : String
+  + prendreRendezVous(creneau : Creneau, motif : String) : RendezVous
+  + annulerRendezVous(rdv : RendezVous) : void
+  + consulterMesRendezVous() : List<RendezVous>
+}
+
+class Secretaire {
+  + gererCreneau(creneau : Creneau, bloquer : bool) : void
+  + prendreRendezVousPour(patient : Patient, creneau : Creneau, motif : String) : RendezVous
+  + enregistrerPatient(infos : Patient) : Patient
+  + deplacerRendezVous(rdv : RendezVous, nouveau : Creneau) : void
+  + marquerAbsent(rdv : RendezVous) : void
+  + consulterPlanningCabinet(date : Date) : List<RendezVous>
+}
+
+class Medecin {
+  - specialite : String
+  + consulterPlanning(date : Date) : List<RendezVous>
+  + realiserConsultation(rdv : RendezVous, diagnostic : String, prescription : String) : Consultation
+  + consulterHistorique(patient : Patient) : List<Consultation>
+}
+
+class Creneau {
+  - id : int
+  - date : Date
+  - heureDebut : Time
+  - heureFin : Time
+  - estReserve : bool
+  - estBloque : bool
+  + estLibre() : bool
+  + reserver() : void
+  + liberer() : void
+  + bloquer() : void
+  + {static} rechercherLibres(idMedecin : int) : List<Creneau>
+}
+
+class RendezVous {
+  - id : int
+  - motif : String
+  - dateCreation : DateTime
+  - statut : StatutRDV
+  + annuler() : void
+  + terminer() : void
+  + marquerAbsent() : void
+  + estAnnulableParPatient() : bool
+}
+
+enum StatutRDV <<enumeration>> {
+  CONFIRME
+  TERMINE
+  ANNULE
+  ABSENT
+}
+
+class Consultation {
+  - id : int
+  - date : DateTime
+  - diagnostic : String
+  - prescription : String
+  - observations : String
+}
+
+class ServiceRendezVous <<control>> {
+  + getCreneauxLibres(idMedecin : int) : List<Creneau>
+  + prendreRendezVous(idPatient : int, idCreneau : int, motif : String) : RendezVous
+  + annulerRendezVous(idRdv : int, parSecretaire : bool) : void
+}
+
+' --- Héritage
+Utilisateur <|-- Patient
+Utilisateur <|-- Secretaire
+Utilisateur <|-- Medecin
+
+' --- Associations
+Medecin "1" -- "0..*" Creneau : possède >
+Patient "1" -- "0..*" RendezVous : prend >
+Creneau "1" -- "0..*" RendezVous : < concerne
+RendezVous "1" *-- "0..1" Consultation : donne lieu à >
+RendezVous ..> StatutRDV
+
+' --- Dépendances du service
+ServiceRendezVous ..> Creneau : <<use>>
+ServiceRendezVous ..> RendezVous : <<use>>
+
+note bottom of Creneau
+  RG1 : durée = 30 minutes
+  RG2 : un seul rendez-vous actif
+  (CONFIRME) par créneau
+end note
+
+note right of RendezVous
+  RG4 : annulable par le patient
+  seulement plus de 24 h avant
+end note
+@enduml

@@ -1,0 +1,99 @@
+@startuml base_de_donnees
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam linetype ortho
+skinparam ArrowColor #444444
+skinparam class {
+  BackgroundColor #EAF2FB
+  BorderColor #2E6DA4
+  HeaderBackgroundColor #D5E5F6
+}
+skinparam note {
+  BackgroundColor #FFF4D6
+  BorderColor #C99A2E
+}
+hide circle
+hide methods
+title Schéma de la base de données (SQLite)
+
+entity "utilisateurs" as U {
+  * id : INTEGER <<PK>>
+  --
+  * nom : TEXT
+  * prenom : TEXT
+  email : TEXT <<UNIQUE>>
+  mot_de_passe_hash : TEXT
+  * telephone : TEXT
+  * role : TEXT (PATIENT, SECRETAIRE, MEDECIN)
+}
+
+entity "patients" as P {
+  * id : INT <<PK, FK>>
+  --
+  * date_naissance : DATE
+  adresse : TEXT
+}
+
+entity "medecins" as M {
+  * id : INT <<PK, FK>>
+  --
+  * specialite : TEXT
+}
+
+entity "creneaux" as C {
+  * id : INTEGER <<PK>>
+  --
+  * medecin_id : INT <<FK>>
+  * date : DATE
+  * heure_debut : TIME
+  * heure_fin : TIME
+  * est_reserve : BOOLEAN
+  * est_bloque : BOOLEAN
+  raison_blocage : TEXT
+  ..
+  UNIQUE (medecin_id, date, heure_debut)
+}
+
+entity "rendez_vous" as R {
+  * id : INTEGER <<PK>>
+  --
+  * patient_id : INT <<FK>>
+  * creneau_id : INT <<FK>>
+  * motif : TEXT
+  * date_creation : DATETIME
+  * statut : TEXT (CONFIRME, TERMINE, ANNULE, ABSENT)
+  ..
+  UNIQUE (creneau_id) WHERE statut = 'CONFIRME'
+}
+
+entity "consultations" as CO {
+  * id : INTEGER <<PK>>
+  --
+  * rendez_vous_id : INT <<FK, UNIQUE>>
+  * date : DATETIME
+  * diagnostic : TEXT
+  prescription : TEXT
+  observations : TEXT
+}
+
+U ||--o| P
+U ||--o| M
+M ||--o{ C
+P ||--o{ R
+C ||--o{ R
+R ||--o| CO
+
+note right of R
+  L'index unique partiel garantit RG2 :
+  un seul rendez-vous CONFIRMÉ par créneau,
+  même si deux patients cliquent en même temps.
+end note
+
+note bottom of U
+  * = champ obligatoire (NOT NULL)
+  email et mot de passe vides si le patient
+  a été enregistré par la secrétaire
+  sans créer de compte.
+end note
+@enduml

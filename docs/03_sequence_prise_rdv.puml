@@ -1,0 +1,82 @@
+@startuml sequence_prise_rdv
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam sequenceMessageAlign left
+skinparam responseMessageBelowArrow true
+skinparam sequence {
+  ArrowColor #444444
+  LifeLineBorderColor #2E6DA4
+  LifeLineBackgroundColor #EAF2FB
+  ParticipantBorderColor #2E6DA4
+  ParticipantBackgroundColor #EAF2FB
+  ActorBorderColor #444444
+  GroupBorderColor #C99A2E
+  GroupBackgroundColor #FFF4D6
+}
+skinparam boundary {
+  BackgroundColor #EAF2FB
+  BorderColor #2E6DA4
+}
+skinparam control {
+  BackgroundColor #EAF2FB
+  BorderColor #2E6DA4
+}
+skinparam entity {
+  BackgroundColor #EAF2FB
+  BorderColor #2E6DA4
+}
+skinparam actor {
+  BackgroundColor #EAF2FB
+  BorderColor #444444
+}
+title Diagramme de séquence - Prendre un rendez-vous
+autonumber
+
+actor "Patient" as P
+boundary "Interface web" as UI
+control "ServiceRendezVous" as SRV
+entity "Créneau" as C
+entity "RendezVous" as R
+
+P -> UI : choisirMedecin(idMedecin)
+activate UI
+UI -> SRV : getCreneauxLibres(idMedecin)
+activate SRV
+SRV -> C : rechercherLibres(idMedecin)
+activate C
+C --> SRV : listeCréneaux
+deactivate C
+SRV --> UI : listeCréneaux
+deactivate SRV
+UI --> P : afficher les créneaux libres
+deactivate UI
+
+P -> UI : choisirCreneau(idCréneau, motif)
+activate UI
+UI -> SRV : prendreRendezVous(idPatient, idCréneau, motif)
+activate SRV
+SRV -> C : estLibre()
+activate C
+C --> SRV : libre
+deactivate C
+
+alt créneau libre
+  SRV -> R ** : créer(patient, créneau, motif)
+  activate R
+  R -> R : statut = CONFIRMÉ
+  R --> SRV : rendezVous
+  deactivate R
+  SRV -> C : reserver()
+  activate C
+  C --> SRV : ok
+  deactivate C
+  SRV --> UI : rendezVous confirmé
+  UI --> P : afficher la confirmation
+else créneau déjà réservé
+  SRV --> UI : erreur « créneau indisponible »
+  UI --> P : afficher un message\net la liste mise à jour
+end
+deactivate SRV
+deactivate UI
+@enduml

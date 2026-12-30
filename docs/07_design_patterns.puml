@@ -1,0 +1,155 @@
+@startuml design_patterns
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam classAttributeIconSize 0
+skinparam nodesep 45
+skinparam ranksep 55
+skinparam class {
+  BorderColor #333333
+  ArrowColor #333333
+  BackgroundColor #FFFFFF
+}
+skinparam note {
+  BackgroundColor #FFFFFF
+  BorderColor #999999
+}
+title Design patterns appliqués - LunaSlot
+
+' ===== Classes métier (diagramme de classes initial) =====
+class ServiceRendezVous <<control>> #FFF1B8 {
+  + getCreneauxLibres(idMedecin : int, debut : Date, fin : Date) : List<Creneau>
+  + prendreRendezVous(idPatient : int, idCreneau : int, motif : String) : RendezVous
+  + annulerRendezVous(idRdv : int, utilisateur : Utilisateur) : void
+  + deplacerRendezVous(idRdv : int, idNouveau : int) : void
+}
+
+class RendezVous #FFF1B8 {
+  - motif : String
+  - statut : StatutRDV
+  + annuler() : void
+  + deplacer(nouveau : Creneau) : void
+  + terminer() : void
+  + marquerAbsent() : void
+}
+
+class Creneau #FFF1B8 {
+  - date : Date
+  - heureDebut : Time
+  - estReserve : bool
+  - estBloque : bool
+  + estLibre() : bool
+  + reserver() : void
+  + liberer() : void
+}
+
+abstract class Utilisateur #FFF1B8 {
+  - nom : String
+  - role : Role
+}
+class Patient #FFF1B8
+class Medecin #FFF1B8
+class Secretaire #FFF1B8
+Utilisateur <|-- Patient
+Utilisateur <|-- Medecin
+Utilisateur <|-- Secretaire
+
+' ===== STRATEGIE =====
+package "Stratégie" #FFE0E0 {
+  interface PolitiqueAnnulation #FF9999 {
+    + peutAnnuler(rdv : RendezVous, maintenant : DateTime) : bool
+  }
+  class AnnulationPatient #FF9999 {
+    - delaiMinimum : 24 h
+    + peutAnnuler(rdv : RendezVous, maintenant : DateTime) : bool
+  }
+  class AnnulationSecretaire #FF9999 {
+    + peutAnnuler(rdv : RendezVous, maintenant : DateTime) : bool
+  }
+  PolitiqueAnnulation <|.. AnnulationPatient
+  PolitiqueAnnulation <|.. AnnulationSecretaire
+}
+ServiceRendezVous o--> PolitiqueAnnulation : utilise >
+
+' ===== OBSERVATEUR =====
+package "Observateur" #E3E3FF {
+  abstract class Observe #9999FF {
+    + ajouterObs(obs : ObservateurRendezVous) : void
+    + supprimerObs(obs : ObservateurRendezVous) : void
+    + notifierAllObs(evenement : Evenement) : void
+  }
+  interface ObservateurRendezVous #9999FF {
+    + update(rdv : RendezVous, evenement : Evenement) : void
+  }
+  class ObservateurCreneau #9999FF {
+    + update(rdv : RendezVous, evenement : Evenement) : void
+  }
+  class ObservateurJournal #9999FF {
+    + update(rdv : RendezVous, evenement : Evenement) : void
+  }
+  enum Evenement <<enumeration>> #9999FF {
+    CREE
+    ANNULE
+    DEPLACE
+    TERMINE
+    ABSENT
+  }
+  Observe o--> "0..*" ObservateurRendezVous
+  ObservateurRendezVous <|.. ObservateurCreneau
+  ObservateurRendezVous <|.. ObservateurJournal
+}
+Observe <|-- RendezVous
+ObservateurCreneau ..> Creneau : liberer() / reserver()
+
+' ===== FACTORY METHOD =====
+package "Factory Method" #E6FFE6 {
+  class FabriqueUtilisateur #CCFFCC {
+    + {static} creer(role : Role, donnees : dict) : Utilisateur
+  }
+}
+FabriqueUtilisateur ..> Patient : <<create>>
+FabriqueUtilisateur ..> Medecin : <<create>>
+FabriqueUtilisateur ..> Secretaire : <<create>>
+
+' ===== DECORATEUR =====
+package "Décorateur" #E0FFD0 {
+  interface ListeCreneaux #77EE55 {
+    + elements() : List<Creneau>
+  }
+  class ListeCreneauxMedecin #77EE55 {
+    - idMedecin : int
+    - debut : Date
+    - fin : Date
+    + elements() : List<Creneau>
+  }
+  abstract class DecorateurListeCreneaux #77EE55 {
+    - liste : ListeCreneaux
+    + elements() : List<Creneau>
+  }
+  class SansCreneauxPasses #77EE55 {
+    + elements() : List<Creneau>
+  }
+  class SansCreneauxBloques #77EE55 {
+    + elements() : List<Creneau>
+  }
+  class SansCreneauxReserves #77EE55 {
+    + elements() : List<Creneau>
+  }
+  ListeCreneaux <|.. ListeCreneauxMedecin
+  ListeCreneaux <|.. DecorateurListeCreneaux
+  DecorateurListeCreneaux o--> ListeCreneaux : décore >
+  DecorateurListeCreneaux <|-- SansCreneauxPasses
+  DecorateurListeCreneaux <|-- SansCreneauxBloques
+  DecorateurListeCreneaux <|-- SansCreneauxReserves
+}
+ServiceRendezVous ..> ListeCreneaux : getCreneauxLibres()
+ListeCreneaux ..> Creneau
+
+note bottom of SansCreneauxReserves
+  getCreneauxLibres() =
+  SansCreneauxReserves(
+    SansCreneauxBloques(
+      SansCreneauxPasses(
+        ListeCreneauxMedecin(...))))
+end note
+@enduml

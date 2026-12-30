@@ -1,0 +1,61 @@
+@startuml sequence_annulation_patterns
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam sequenceMessageAlign left
+skinparam responseMessageBelowArrow true
+skinparam sequence {
+  ArrowColor #444444
+  LifeLineBorderColor #2E6DA4
+  LifeLineBackgroundColor #EAF2FB
+  ParticipantBorderColor #2E6DA4
+  ParticipantBackgroundColor #EAF2FB
+  GroupBorderColor #C99A2E
+  GroupBackgroundColor #FFF4D6
+}
+title Diagramme de séquence - Annuler un rendez-vous (patterns Stratégie et Observateur)
+autonumber
+
+actor "Patient" as P
+boundary "Interface web" as UI
+control "ServiceRendezVous" as SRV
+participant "AnnulationPatient\n<<Stratégie>>" as STR #FF9999
+entity "RendezVous\n<<Observé>>" as R
+participant "ObservateurCreneau\n<<Observateur>>" as OC #9999FF
+participant "ObservateurJournal\n<<Observateur>>" as OJ #9999FF
+entity "Créneau" as C
+
+P -> UI : cliquer sur « Annuler »
+activate UI
+UI -> SRV : annulerRendezVous(idRdv, patient)
+activate SRV
+SRV -> SRV : politique = politiquePour(patient)
+SRV -> STR : peutAnnuler(rdv, maintenant)
+activate STR
+STR --> SRV : vrai / faux
+deactivate STR
+
+alt plus de 24 h avant (annulation autorisée)
+  SRV -> R : attacherObservateurs()
+  SRV -> R : annuler()
+  activate R
+  R -> R : statut = ANNULÉ
+  R -> R : notifierAllObs(ANNULE)
+  R -> OC : update(rdv, ANNULE)
+  activate OC
+  OC -> C : liberer()
+  deactivate OC
+  R -> OJ : update(rdv, ANNULE)
+  activate OJ
+  OJ -> OJ : écrire dans le journal
+  deactivate OJ
+  deactivate R
+  SRV --> UI : rendez-vous annulé
+  UI --> P : statut « Annulé »
+else moins de 24 h avant
+  SRV --> UI : erreur « Annulation impossible\nmoins de 24 h avant »
+  UI --> P : afficher le message
+end
+deactivate SRV
+deactivate UI
+@enduml
