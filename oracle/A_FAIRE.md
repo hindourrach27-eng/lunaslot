@@ -14,6 +14,7 @@ L'application Python fonctionne déjà avec Oracle 21c. Pour l'instant, les tabl
 | Travailler dans `safae-sql` | Travailler dans `main` ou `hind-python` |
 | Exécuter tes scripts sur **ton** Oracle | Changer les noms des tables ou des colonnes |
 | Créer ton fichier `backend/.env` | Envoyer `.env` ou un mot de passe sur GitHub |
+| Ouvrir une pull request vers `main` | **Fusionner (merge) dans `main`** : c'est Hind qui le fait |
 | Demander de l'aide à une IA pour le SQL | La laisser modifier l'application ou faire des commits |
 
 Une seule exception : `backend/.env`. Tu dois le créer sur ton PC, mais Git l'ignore.
@@ -26,7 +27,7 @@ Une seule exception : `backend/.env`. Tu dois le créer sur ton PC, mais Git l'i
 2. Écrire et tester `01`, `02`, `03` et `04`, **un fichier à la fois**.
 3. Installer l'application et ajouter les données de démonstration (partie 9).
 4. Écrire et tester `05` et `06`.
-5. Envoyer ton travail (partie 10).
+5. Envoyer ton travail et ouvrir une pull request, **sans la fusionner** (partie 10).
 
 **Pour chaque fichier :**
 
@@ -426,4 +427,22 @@ git commit -m "Scripts SQL Oracle"
 git push -u origin safae-sql
 ```
 
-Ne fusionne pas toi-même dans `main`. Préviens Hind : on vérifie ensemble, puis on fusionne `safae-sql` dans `main` une seule fois.
+### Ouvrir la pull request
+
+Fais-le seulement quand **toutes les cases sont cochées**.
+
+1. Ouvre https://github.com/hindourrach27-eng/lunaslot, puis **Pull requests → New pull request**.
+2. Choisis **base : `main`** et **compare : `safae-sql`**.
+3. Titre : `Partie SQL Oracle`.
+4. Dans la description, écris ce que tu as testé et ce qui ne marche pas encore, s'il y a un problème.
+5. Clique sur **Create pull request**, puis préviens Hind.
+
+La pull request montre aussi les fichiers Python de Hind : c'est normal, car ta branche contient son travail.
+
+### Ensuite, tu t'arrêtes là
+
+**Ne clique jamais sur « Merge pull request »**, même si GitHub affiche un bouton vert. Ce bouton veut seulement dire qu'il n'y a pas de conflit, pas que l'application marche.
+
+C'est **Hind** qui vérifie les tests, les scripts et l'application, puis qui fusionne dans `main`.
+
+Si elle demande une correction, modifie le fichier dans `safae-sql`, puis refais `git add oracle`, `git commit` et `git push`. La pull request se met à jour toute seule : n'en ouvre pas une deuxième.
