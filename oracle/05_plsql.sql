@@ -21,3 +21,25 @@ BEGIN
     END LOOP;
 END;
 /
+
+-- Bloc 2 : pourcentage de rendez-vous par statut
+DECLARE
+    v_total NUMBER;
+    CURSOR c_statut IS
+        SELECT statut, COUNT(*) AS nombre
+        FROM rendez_vous
+        GROUP BY statut
+        ORDER BY statut;
+BEGIN
+    SELECT COUNT(*) INTO v_total FROM rendez_vous;
+
+    IF v_total = 0 THEN
+        DBMS_OUTPUT.PUT_LINE('Aucun rendez-vous.');
+    ELSE
+        FOR ligne IN c_statut LOOP
+            DBMS_OUTPUT.PUT_LINE(ligne.statut || ' : '
+                || ROUND(ligne.nombre * 100 / v_total, 1) || ' %');
+        END LOOP;
+    END IF;
+END;
+/
