@@ -1,13 +1,14 @@
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
-from sqlalchemy import DateTime, Enum, ForeignKey, Index, String, text
+from sqlalchemy import Enum, ForeignKey, Index, Sequence, String, text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.database import Base
 from app.models.enums import StatutRDV
 from app.patterns.observateur import Evenement, Observe
 from app.patterns.strategie_annulation import AnnulationPatient
+from app.types_colonnes import Horodatage
 
 FUSEAU_CABINET = ZoneInfo("Africa/Casablanca")
 
@@ -15,21 +16,21 @@ FUSEAU_CABINET = ZoneInfo("Africa/Casablanca")
 class RendezVous(Base, Observe):
     __tablename__ = "rendez_vous"
     __table_args__ = (
+        # RG2 : un seul rendez-vous CONFIRME par créneau (SQLite et Oracle).
         Index(
             "uq_rdv_creneau_confirme",
-            "creneau_id",
+            text("CASE WHEN statut = 'CONFIRME' THEN creneau_id END"),
             unique=True,
-            sqlite_where=text("statut = 'CONFIRME'"),
         ),
     )
 
-    id: Mapped[int] = mapped_column(primary_key=True)
+    id: Mapped[int] = mapped_column(Sequence("seq_rendez_vous"), primary_key=True)
     patient_id: Mapped[int] = mapped_column(ForeignKey("patients.id"), nullable=False)
     creneau_id: Mapped[int] = mapped_column(ForeignKey("creneaux.id"), nullable=False)
     motif: Mapped[str] = mapped_column(String(500), nullable=False)
     date_creation: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True),
-        default=lambda: datetime.now(FUSEAU_CABINET),
+        Horodatage,
+        default=lambda: datetime.now(FUSEAU_CABINET).replace(tzinfo=None),
         nullable=False,
     )
     statut: Mapped[StatutRDV] = mapped_column(

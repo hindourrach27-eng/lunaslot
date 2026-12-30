@@ -4,6 +4,7 @@ from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
+from app.config import settings
 from app.database import Base, SessionLocal, engine
 from app import models
 from app.routes import auth, consultations, creneaux, medecin, medecins, patients, planning, rendez_vous
@@ -13,7 +14,8 @@ from app.services.generation_creneaux import generer_creneaux_manquants
 
 @asynccontextmanager
 async def cycle_de_vie(application: FastAPI):
-    Base.metadata.create_all(bind=engine)
+    if settings.creer_tables:
+        Base.metadata.create_all(bind=engine)
     db = SessionLocal()
     try:
         nombre = generer_creneaux_manquants(db)
